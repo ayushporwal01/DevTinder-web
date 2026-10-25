@@ -5,7 +5,7 @@ import { removeUser } from "../utils/userSlice";
 import axios from "axios";
 import { useState } from "react";
 
-const Navbar = () => {
+const Navbar = ({ isLoginForm, setIsLoginForm, setError }) => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ const Navbar = () => {
         },
       });
     } catch (err) {
-      console.error(err);
+      console.error(err.response.data || err.message);
     }
   };
 
@@ -42,7 +42,9 @@ const Navbar = () => {
             className="input w-24 md:w-auto"
           />
           <div className="dropdown dropdown-end mx-5 flex items-center gap-x-3">
-            <p className="text-[1.1rem]">Welcome {user.firstName}</p>
+            <p className="text-[1.1rem]">
+              {user.firstName} {user.lastName}
+            </p>
             <div
               tabIndex={0}
               role="button"
@@ -101,6 +103,17 @@ const Navbar = () => {
             )}
           </div>
         </div>
+      )}
+      {!user && (
+        <button
+          onClick={() => {
+            setError("");
+            setIsLoginForm((prev) => !prev);
+          }}
+          className="btn btn-primary hover:scale-105 transition-transform duration-300 ease-in-out"
+        >
+          {isLoginForm ? "Sign Up" : "Login"}
+        </button>
       )}
     </div>
   );

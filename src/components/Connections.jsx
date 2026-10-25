@@ -58,7 +58,7 @@ const Connections = () => {
             <div className="flex items-start gap-x-5">
               <img
                 src={photoURL}
-                className="w-20 h-20 rounded-full"
+                className="w-20 h-20 object-cover rounded-full"
                 alt="Profile Picture"
               />
               <div className="flex flex-col gap-y-1">

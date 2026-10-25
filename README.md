@@ -31,8 +31,12 @@
 - New Page - See all my connections
 - New Page - See all my connection requests
 - Feature: Accept/Reject Connection Requests
-
-Remaining: 
-- Send/Ignore user card from feed
+- Interested/Ignore user card from feed
 - SignUp New User
+
+Remaining:
+- Show Toast on Login if credentials are invalid
+- Show Toast on Signup if user already exist in DB
+- Feature: Left/Right swipe a profile on feed
+- Responsiveness
 - E2E Testing

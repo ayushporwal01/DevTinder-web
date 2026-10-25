@@ -11,12 +11,12 @@ const Feed = () => {
   const dispatch = useDispatch();
 
   const getFeed = async () => {
-    if (feed) return;
     try {
       const res = await axios.get(BASE_URL + "/feed", {
         withCredentials: true,
       });
-      dispatch(addFeed(res.data));
+      console.log(res.data);
+      dispatch(addFeed(res.data.data));
     } catch (err) {
       console.error(err);
     }
@@ -26,12 +26,23 @@ const Feed = () => {
     getFeed();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (!feed || feed.length === 0) {
+    return (
+      <>
+        <h1 className="flex justify-center text-[1.2rem] my-64">
+          No New Users Found!
+        </h1>
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col">
       <main>
         {feed && (
           <div className="flex justify-center mt-12">
-            <UserCard user={feed.data[0]} />
+            <UserCard user={feed[0]} />
           </div>
         )}
       </main>

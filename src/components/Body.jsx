@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -9,6 +9,9 @@ import { BASE_URL } from "../utils/constants";
 import { addUser } from "../utils/userSlice";
 
 const Body = () => {
+  const [isLoginForm, setIsLoginForm] = useState(true);
+  const [error, setError] = useState("");
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -35,8 +38,12 @@ const Body = () => {
 
   return (
     <div>
-      <Navbar />
-      <Outlet />
+      <Navbar
+        isLoginForm={isLoginForm}
+        setIsLoginForm={setIsLoginForm}
+        setError={setError}
+      />
+      <Outlet context={{ isLoginForm, setIsLoginForm, error, setError }} />
     </div>
   );
 };
