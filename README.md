@@ -34,9 +34,77 @@
 - Interested/Ignore user card from feed
 - SignUp New User
 
-Remaining:
+# Remaining:
+
 - Show Toast on Login if credentials are invalid
 - Show Toast on Signup if user already exist in DB
 - Feature: Left/Right swipe a profile on feed
 - Responsiveness
 - E2E Testing
+
+# Deployment
+
+- Signup on AWS
+- Launch instance
+- chmod 400 "DevTinder-secret.pem"
+- ssh -i "DevTinder-secret.pem" ubuntu@ec2-16-176-198-227.ap-southeast-2.compute.amazonaws.com
+- Install node version 23.13.0
+- Git clone
+- Frontend
+  - cd DevTinder-web
+  - npm install -> installs dependencies
+  - npm run build
+  - sudo apt update
+  - sudo apt install nginx
+  - sudo systemctl start nginx
+  - sudo systemctl enable nginx
+  - Copy code from dist to /var/www/html/
+  - sudo scp -r dist/\* /var/www/html/
+  - Enable port:80 on your instance
+- Backend
+  - updated DB password
+  - cd DevTinder
+  - npm install
+  - Allow EC2 IP on MongoDB Atlas
+  - Enable port:7777 on your instance
+  - npm install pm2 -g
+  - pm2 start npm -- start
+  - pm2 logs, pm2 list, pm2 flush <name>, pm2 stop <name>, pm2 delete <name>
+  - pm2 start npm --name "DevTinder-Backend" -- start
+  - config nginx - sudo nano /etc/nginx/sites-available/api-proxy
+  - enable api proxy config - sudo ln -s /etc/nginx/sites-available/api-proxy /etc/nginx/sites-enabled/
+  - Test nginx config - sudo nginx -t
+  - restart nginx - sudo systemctl restart/reload nginx
+  - Modify the BASE_URL in frontend to "/api"
+
+Frontend = http://16.176.198.227/
+Backend = http://16.176.198.227:7777/
+
+Domain = devtinder.com => 16.176.198.227
+
+Frontend = devtinder.com
+Backend = devtinder.com:7777 => devtinder.com/api
+
+# Nginx config :
+
+server {
+listen 80;
+server_name 16.176.198.227;
+
+    root /var/www/html;
+    index index.html;
+
+    location / {
+        try_files $uri /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:7777/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+}
