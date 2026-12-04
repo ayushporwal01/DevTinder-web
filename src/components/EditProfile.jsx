@@ -9,11 +9,20 @@ import { getErrorMessage } from "../utils/getErrorMessage";
 
 const MAX_LENGTH = 100;
 
+const normalizeGender = (value) => {
+  if (!value) return "";
+  const normalized = String(value).trim().toLowerCase();
+  if (normalized === "male") return "Male";
+  if (normalized === "female") return "Female";
+  if (normalized === "others" || normalized === "other") return "Others";
+  return value;
+};
+
 const EditProfile = ({ user }) => {
   const [firstName, setFirstName] = useState(user?.firstName || "");
   const [lastName, setLastName] = useState(user?.lastName || "");
   const [age, setAge] = useState(user?.age ?? "");
-  const [gender, setGender] = useState(user?.gender || "");
+  const [gender, setGender] = useState(() => normalizeGender(user?.gender));
   const [photoURL, setPhotoURL] = useState(user?.photoURL || "");
   const [about, setAbout] = useState(user?.about || "");
   const [isSaving, setIsSaving] = useState(false);
