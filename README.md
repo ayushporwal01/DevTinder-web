@@ -88,23 +88,30 @@ Backend = devtinder.com:7777 => devtinder.com/api
 # Nginx config :
 
 server {
-listen 80;
-server_name 16.176.198.227;
+  listen 80;
+  server_name 16.176.198.227;
 
-    root /var/www/html;
-    index index.html;
+  root /var/www/html;
+  index index.html;
 
-    location / {
-        try_files $uri /index.html;
-    }
+  location / {
+    try_files $uri /index.html;
+  }
 
-    location /api/ {
-        proxy_pass http://127.0.0.1:7777/;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
+  location /api/ {
+    proxy_pass http://127.0.0.1:7777/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
 }
+
+# Adding Custom Name
+
+  - purchased a domain name from goDaddy
+  - signup on cloudflare & add a new domain name
+  - change the nameservers on goDaddy and point it to cloudflare
+  - wait till your nameservers are updated ~ 15mins
+  - DNS record: A devtinder.in 
