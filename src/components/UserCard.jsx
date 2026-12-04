@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { BASE_URL } from "../utils/constants";
+import { BASE_URL, FALLBACK_PHOTO } from "../utils/constants";
 import { useDispatch } from "react-redux";
 import { useOutletContext } from "react-router-dom";
 import {
@@ -9,8 +9,6 @@ import {
 } from "../utils/feedSlice";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
-const FALLBACK_PHOTO =
-  "https://i.pinimg.com/1200x/65/f4/d9/65f4d91a400d893d02d1151c4616bba5.jpg";
 const SWIPE_THRESHOLD = 95;
 const SWIPE_EXIT_MS = 140;
 

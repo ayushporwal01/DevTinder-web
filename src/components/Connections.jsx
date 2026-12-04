@@ -1,12 +1,17 @@
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useOutletContext } from "react-router-dom";
 import { addConnections } from "../utils/ConnectionSlice";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import UserListCard from "./UserListCard";
 
 const Connections = () => {
   const dispatch = useDispatch();
   const connections = useSelector((store) => store.connections);
+  const [isLoading, setIsLoading] = useState(connections.length === 0);
+  const { showToast } = useOutletContext();
 
   useEffect(() => {
     let ignore = false;
@@ -18,15 +23,17 @@ const Connections = () => {
         });
 
         if (!ignore) {
-          dispatch(addConnections(res.data.data));
-          console.log(res.data.data);
+          dispatch(
+            addConnections(Array.isArray(res.data?.data) ? res.data.data : []),
+          );
         }
       } catch (err) {
         if (!ignore) {
-          console.error(
-            "Error fetching connections: ",
-            err.response?.data || err.message,
-          );
+          showToast(getErrorMessage(err), "error");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
         }
       }
     };
@@ -36,48 +43,49 @@ const Connections = () => {
     return () => {
       ignore = true;
     };
-  }, [dispatch]);
+  }, [dispatch, showToast]);
+
+  if (isLoading && connections.length === 0) {
+    return (
+      <div className="flex-1 flex items-center justify-center px-4">
+        <span className="loading loading-spinner loading-md" />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col justify-center items-center gap-y-4">
-      <h2 className="text-2xl font-medium text-center my-10">Connections</h2>
+    <div className="max-w-2xl w-full mx-auto px-4 py-8 flex-1 flex flex-col">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Connections</h2>
+          <p className="text-sm text-base-content/60 mt-0.5">
+            Developers you have matched with
+          </p>
+        </div>
+        <span className="badge badge-neutral badge-md">
+          {connections.length}
+        </span>
+      </div>
 
-      {connections.length === 0 && (
-        <p className="text-[1.1rem] my-40">No Connections Found</p>
+      {connections.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center py-16">
+          <p className="text-base text-base-content/70">No Connections Found</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3.5">
+          {connections.map((connection) => (
+            <UserListCard
+              key={connection._id}
+              user={connection}
+              actions={
+                <span className="badge badge-soft badge-success badge-sm">
+                  Connected
+                </span>
+              }
+            />
+          ))}
+        </div>
       )}
-
-      {connections.map((connection) => {
-        const { firstName, lastName, age, gender, photoURL, about, _id } =
-          connection;
-
-        return (
-          <div
-            key={_id}
-            className="flex items-center justify-between bg-base-300 w-xl px-9 py-4 gap-x-5 rounded-sm"
-          >
-            <div className="flex items-start gap-x-5">
-              <img
-                src={photoURL}
-                className="w-20 h-20 object-cover rounded-full"
-                alt="Profile Picture"
-              />
-              <div className="flex flex-col gap-y-1">
-                <h3 className="text-[1.2rem] text-white/90 font-semibold ">
-                  {firstName} {lastName}
-                </h3>
-                <p className="text-sm text-white/90">
-                  {age}, {gender}
-                </p>
-                <p className="text-sm text-white/90 w-64 break-all">{about}</p>
-              </div>
-            </div>
-
-            <button className="btn bg-red-500 hover:scale-105 transition-transform duration-300 ease-in-out">
-              Remove
-            </button>
-          </div>
-        );
-      })}
     </div>
   );
 };
