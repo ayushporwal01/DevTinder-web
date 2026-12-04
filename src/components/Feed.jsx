@@ -28,23 +28,15 @@ const Feed = () => {
 
   if (!feed || feed.length === 0) {
     return (
-      <>
-        <h1 className="flex justify-center text-[1.2rem] my-64">
-          No New Users Found!
-        </h1>
-      </>
+      <div className="flex-1 flex items-center justify-center px-4">
+        <h1 className="text-lg text-base-content/75">No New Users Found!</h1>
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col">
-      <main>
-        {feed && (
-          <div className="flex justify-center mt-12">
-            <UserCard user={feed[0]} />
-          </div>
-        )}
-      </main>
+    <div className="flex-1 flex items-center justify-center px-4 py-4">
+      <UserCard user={feed[0]} />
     </div>
   );
 };

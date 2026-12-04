@@ -36,11 +36,11 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
 
   const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Your Name";
   const displayAbout = limitedAbout ?? about;
-  const visibleSkills = Array.isArray(skills) ? skills.slice(0, 4) : [];
+  const visibleSkills = Array.isArray(skills) ? skills.slice(0, 3) : [];
 
   return (
-    <div className="card bg-base-300 border border-white/10 w-80 rounded-2xl shadow-2xl overflow-hidden">
-      <figure className="relative aspect-square bg-base-200 overflow-hidden">
+    <div className="card bg-base-300 border border-white/10 w-72 rounded-2xl shadow-xl overflow-hidden">
+      <figure className="relative h-56 bg-base-200 overflow-hidden">
         <img
           src={photoURL || FALLBACK_PHOTO}
           onError={(e) => {
@@ -51,36 +51,40 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
           className="h-full w-full object-cover object-top"
           alt={fullName}
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-base-300 via-base-300/40 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-base-300 via-base-300/35 to-transparent" />
       </figure>
 
-      <div className="card-body p-5 gap-3">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-xl font-bold tracking-tight leading-snug">
+      <div className="card-body p-4 gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight leading-snug truncate">
             {fullName}
             {age ? (
               <span className="font-normal text-base-content/70">, {age}</span>
             ) : null}
           </h2>
           {gender && (
-            <span className="badge badge-outline badge-sm border-white/15 text-base-content/70 shrink-0 mt-1">
+            <span className="badge badge-outline badge-xs border-white/15 text-base-content/70 shrink-0">
               {gender}
             </span>
           )}
         </div>
 
         {displayAbout && (
-          <p className="text-sm leading-relaxed text-base-content/80 wrap-break-word">
+          <p
+            className={`text-sm leading-snug text-base-content/75 wrap-break-word ${
+              showActions ? "line-clamp-2" : ""
+            }`}
+          >
             {displayAbout}
           </p>
         )}
 
         {visibleSkills.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {visibleSkills.map((skill) => (
               <span
                 key={skill}
-                className="px-2.5 py-0.5 text-xs rounded-full bg-white/5 border border-white/10 text-base-content/75"
+                className="px-2 py-0.5 text-[11px] rounded-full bg-white/5 border border-white/10 text-base-content/70"
               >
                 {skill}
               </span>
@@ -89,18 +93,18 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
         )}
 
         {showActions && (
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-2 gap-2.5 pt-2">
             <button
               disabled={isSubmitting}
               onClick={() => handleSendRequest("ignored", _id)}
-              className="btn btn-outline border-white/15 hover:bg-error/15 hover:border-error/50 hover:text-error transition-colors"
+              className="btn btn-sm h-9 btn-outline border-white/15 hover:bg-error/15 hover:border-error/50 hover:text-error transition-colors"
             >
               Ignore
             </button>
             <button
               disabled={isSubmitting}
               onClick={() => handleSendRequest("interested", _id)}
-              className="btn btn-primary"
+              className="btn btn-sm h-9 btn-primary"
             >
               Interested
             </button>

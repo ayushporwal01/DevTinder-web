@@ -65,9 +65,9 @@ const Body = () => {
         setIsLoginForm={setIsLoginForm}
         showToast={showToast}
       />
-      <div className="flex-1 pb-8">
+      <main className="flex-1 flex flex-col">
         <Outlet context={{ isLoginForm, setIsLoginForm, showToast }} />
-      </div>
+      </main>
       <Footer />
 
       {toast && (
