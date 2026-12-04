@@ -25,7 +25,7 @@ const Navbar = ({ isLoginForm, setIsLoginForm, showToast }) => {
   };
 
   return (
-    <div className="navbar bg-base-300 shadow-sm px-20 border-b border-amber-100/10">
+    <div className="navbar bg-base-300 shadow-sm px-6 sm:px-12 lg:px-20 border-b border-amber-100/10">
       <div className="flex-1">
         <Link to="/" className="btn btn-ghost text-xl">
           🧑‍💻 DevTinder
@@ -33,13 +33,8 @@ const Navbar = ({ isLoginForm, setIsLoginForm, showToast }) => {
       </div>
 
       {user && (
-        <div className="flex gap-2">
-          <input
-            type="text"
-            placeholder="Search"
-            className="input w-24 md:w-auto"
-          />
-          <div className="dropdown dropdown-end mx-5 flex items-center gap-x-3">
+        <div className="flex items-center">
+          <div className="dropdown dropdown-end flex items-center gap-x-3">
             <p className="text-[1.1rem]">
               {user.firstName} {user.lastName}
             </p>
