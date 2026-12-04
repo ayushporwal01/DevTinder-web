@@ -29,9 +29,11 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
       <div className="card-body">
         <h2 className="card-title">{firstName + " " + lastName}</h2>
 
-        {age && <p>{age + ", " + gender}</p>}
+        {(age || gender) && (
+          <p>{[age, gender].filter(Boolean).join(", ")}</p>
+        )}
 
-        {about && <p className="wrap-break-word">{limitedAbout}</p>}
+        {about && <p className="wrap-break-word">{limitedAbout ?? about}</p>}
 
         {showActions && (
           <div className="card-actions justify-center mt-5 space-x-2">

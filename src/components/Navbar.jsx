@@ -4,8 +4,9 @@ import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
 import axios from "axios";
 import { useState } from "react";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
-const Navbar = ({ isLoginForm, setIsLoginForm, setError }) => {
+const Navbar = ({ isLoginForm, setIsLoginForm, setError, showToast }) => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -16,13 +17,10 @@ const Navbar = ({ isLoginForm, setIsLoginForm, setError }) => {
     try {
       await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
       dispatch(removeUser());
-      navigate("/login", {
-        state: {
-          toastMessage: "Logout Successful!",
-        },
-      });
+      showToast("Logged out successfully", "success");
+      navigate("/login");
     } catch (err) {
-      console.error(err.response.data || err.message);
+      showToast(getErrorMessage(err, "Logout failed"), "error");
     }
   };
 

@@ -4,14 +4,15 @@ import { useDispatch, useSelector } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 const Login = () => {
-  const [emailId, setEmailId] = useState("spiderman@gmail.com");
-  const [password, setPassword] = useState("spidy@143S");
-  const [firstName, setFirstName] = useState("Spider");
-  const [lastName, setLastName] = useState("Man");
+  const [emailId, setEmailId] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
-  const { isLoginForm, error, setError } = useOutletContext();
+  const { isLoginForm, error, setError, showToast } = useOutletContext();
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -30,12 +31,15 @@ const Login = () => {
         },
         { withCredentials: true },
       );
-      console.log(res.data);
 
-      dispatch(addUser(res.data));
+      // Unwrap res.data.data so Navbar and EditProfile receive the user object directly
+      dispatch(addUser(res.data.data));
+      showToast("Login successful", "success");
       navigate("/");
     } catch (err) {
-      setError(err?.response?.data || "Something went wrong!");
+      const message = getErrorMessage(err);
+      setError(message);
+      showToast(message, "error");
     }
   };
 
@@ -48,11 +52,13 @@ const Login = () => {
         { firstName, lastName, emailId, password },
         { withCredentials: true },
       );
-      console.log(res.data.data);
       dispatch(addUser(res.data.data));
+      showToast("Account created successfully", "success");
       navigate("/profile");
     } catch (err) {
-      setError(err?.response?.data || "Something went wrong!");
+      const message = getErrorMessage(err);
+      setError(message);
+      showToast(message, "error");
     }
   };
 
