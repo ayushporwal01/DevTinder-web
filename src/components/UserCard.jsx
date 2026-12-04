@@ -1,60 +1,79 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch } from "react-redux";
 import { useOutletContext } from "react-router-dom";
-import { removeUserFromFeed } from "../utils/feedSlice";
+import {
+  prependUserToFeed,
+  removeUserFromFeed,
+} from "../utils/feedSlice";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 const FALLBACK_PHOTO =
   "https://i.pinimg.com/1200x/65/f4/d9/65f4d91a400d893d02d1151c4616bba5.jpg";
 const SWIPE_THRESHOLD = 95;
+const SWIPE_EXIT_MS = 140;
 
 const UserCard = ({
   user,
   showActions = true,
   limitedAbout,
   compact = showActions,
+  onSwipe,
+  onSwipeRollback,
 }) => {
   const { _id, firstName, lastName, photoURL, age, gender, about, skills } =
     user;
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSwipingOut, setIsSwipingOut] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [exitDirection, setExitDirection] = useState(null);
   const dragStartRef = useRef(null);
+  const exitTimerRef = useRef(null);
 
   const dispatch = useDispatch();
   const outletContext = useOutletContext();
 
-  const handleSendRequest = async (status, userId) => {
-    if (isSubmitting) return;
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) {
+        clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
+
+  const sendSwipeRequest = async (status) => {
     try {
-      setIsSubmitting(true);
       await axios.post(
-        BASE_URL + "/request/send/" + status + "/" + userId,
+        BASE_URL + "/request/send/" + status + "/" + _id,
         {},
         { withCredentials: true },
       );
-      dispatch(removeUserFromFeed(userId));
     } catch (err) {
-      setExitDirection(null);
-      setDragOffset({ x: 0, y: 0 });
+      onSwipeRollback?.(_id);
+      dispatch(prependUserToFeed(user));
       outletContext?.showToast?.(getErrorMessage(err), "error");
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const triggerSwipeAction = (direction) => {
-    if (!showActions || isSubmitting) return;
+    if (!showActions || isSwipingOut) return;
+    setIsSwipingOut(true);
     setExitDirection(direction);
     setDragOffset({ x: direction === "right" ? 420 : -420, y: 24 });
-    handleSendRequest(direction === "right" ? "interested" : "ignored", _id);
+
+    const status = direction === "right" ? "interested" : "ignored";
+    onSwipe?.(_id);
+    sendSwipeRequest(status);
+
+    // Promote the next card right after the slide-out animation instead of waiting for network
+    exitTimerRef.current = setTimeout(() => {
+      dispatch(removeUserFromFeed(_id));
+    }, SWIPE_EXIT_MS);
   };
 
   const handlePointerDown = (e) => {
-    if (!showActions || isSubmitting) return;
+    if (!showActions || isSwipingOut) return;
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest("button")) return;
 
@@ -237,14 +256,14 @@ const UserCard = ({
         {showActions && (
           <div className="grid grid-cols-2 gap-2.5 pt-2">
             <button
-              disabled={isSubmitting}
+              disabled={isSwipingOut}
               onClick={() => triggerSwipeAction("left")}
               className="btn btn-sm h-9 btn-outline border-white/15 hover:bg-error/15 hover:border-error/50 hover:text-error transition-colors"
             >
               Ignore
             </button>
             <button
-              disabled={isSubmitting}
+              disabled={isSwipingOut}
               onClick={() => triggerSwipeAction("right")}
               className="btn btn-sm h-9 btn-primary"
             >

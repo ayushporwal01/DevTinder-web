@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
+import { addFeed } from "../utils/feedSlice";
 import axios from "axios";
 import { useState } from "react";
 import { getErrorMessage } from "../utils/getErrorMessage";
@@ -17,6 +18,7 @@ const Navbar = ({ isLoginForm, setIsLoginForm, showToast }) => {
     try {
       await axios.post(BASE_URL + "/logout", {}, { withCredentials: true });
       dispatch(removeUser());
+      dispatch(addFeed([]));
       showToast("Logged out successfully", "success");
       navigate("/login");
     } catch (err) {
