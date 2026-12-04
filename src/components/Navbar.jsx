@@ -6,7 +6,7 @@ import axios from "axios";
 import { useState } from "react";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
-const Navbar = ({ isLoginForm, setIsLoginForm, setError, showToast }) => {
+const Navbar = ({ isLoginForm, setIsLoginForm, showToast }) => {
   const user = useSelector((store) => store.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -105,7 +105,6 @@ const Navbar = ({ isLoginForm, setIsLoginForm, setError, showToast }) => {
       {!user && (
         <button
           onClick={() => {
-            setError("");
             setIsLoginForm((prev) => !prev);
           }}
           className="btn btn-primary hover:scale-105 transition-transform duration-300 ease-in-out"

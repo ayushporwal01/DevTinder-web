@@ -4,13 +4,13 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 import { BASE_URL } from "../utils/constants";
 import { addUser } from "../utils/userSlice";
 
 const Body = () => {
   const [isLoginForm, setIsLoginForm] = useState(true);
-  const [error, setError] = useState("");
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -59,16 +59,16 @@ const Body = () => {
   }, [userData, dispatch, navigate, location.pathname]);
 
   return (
-    <div>
+    <div className="min-h-screen flex flex-col">
       <Navbar
         isLoginForm={isLoginForm}
         setIsLoginForm={setIsLoginForm}
-        setError={setError}
         showToast={showToast}
       />
-      <Outlet
-        context={{ isLoginForm, setIsLoginForm, error, setError, showToast }}
-      />
+      <div className="flex-1 pb-8">
+        <Outlet context={{ isLoginForm, setIsLoginForm, showToast }} />
+      </div>
+      <Footer />
 
       {toast && (
         <div className="toast toast-top toast-center z-50">

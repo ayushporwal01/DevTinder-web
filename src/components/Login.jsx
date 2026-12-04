@@ -12,7 +12,7 @@ const Login = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
 
-  const { isLoginForm, error, setError, showToast } = useOutletContext();
+  const { isLoginForm, showToast } = useOutletContext();
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -20,7 +20,6 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError("");
 
     try {
       const res = await axios.post(
@@ -37,15 +36,12 @@ const Login = () => {
       showToast("Login successful", "success");
       navigate("/");
     } catch (err) {
-      const message = getErrorMessage(err);
-      setError(message);
-      showToast(message, "error");
+      showToast(getErrorMessage(err), "error");
     }
   };
 
   const handleSignup = async (e) => {
     e.preventDefault();
-    setError("");
     try {
       const res = await axios.post(
         BASE_URL + "/signup",
@@ -56,9 +52,7 @@ const Login = () => {
       showToast("Account created successfully", "success");
       navigate("/profile");
     } catch (err) {
-      const message = getErrorMessage(err);
-      setError(message);
-      showToast(message, "error");
+      showToast(getErrorMessage(err), "error");
     }
   };
 
@@ -97,10 +91,7 @@ const Login = () => {
             <input
               type="email"
               value={emailId}
-              onChange={(e) => {
-                setEmailId(e.target.value);
-                setError("");
-              }}
+              onChange={(e) => setEmailId(e.target.value)}
               className="input"
               placeholder="Email"
             />
@@ -109,15 +100,11 @@ const Login = () => {
             <input
               type="password"
               value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError("");
-              }}
+              onChange={(e) => setPassword(e.target.value)}
               className="input"
               placeholder="Password"
             />
 
-            <p className="text-red-500">{error}</p>
             <button type="submit" className="btn btn-neutral mt-4">
               {isLoginForm ? "Login" : "Sign up"}
             </button>

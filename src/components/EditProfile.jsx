@@ -16,7 +16,6 @@ const EditProfile = ({ user }) => {
   const [gender, setGender] = useState(user?.gender || "");
   const [photoURL, setPhotoURL] = useState(user?.photoURL || "");
   const [about, setAbout] = useState(user?.about || "");
-  const [error, setError] = useState("");
 
   const dispatch = useDispatch();
   const { showToast } = useOutletContext();
@@ -24,21 +23,15 @@ const EditProfile = ({ user }) => {
   const limitedAbout = (about || "").slice(0, MAX_LENGTH);
 
   const saveProfile = async () => {
-    setError("");
-
     if (!firstName.trim()) {
-      const msg = "First name is required.";
-      setError(msg);
-      showToast(msg, "error");
+      showToast("First name is required.", "error");
       return;
     }
 
     if (age !== "") {
       const parsedAge = Number(age);
       if (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 120) {
-        const msg = "Age must be a whole number between 18 and 120.";
-        setError(msg);
-        showToast(msg, "error");
+        showToast("Age must be a whole number between 18 and 120.", "error");
         return;
       }
     }
@@ -60,9 +53,7 @@ const EditProfile = ({ user }) => {
       dispatch(addUser(res.data.data));
       showToast("Profile saved successfully.", "success");
     } catch (err) {
-      const msg = getErrorMessage(err);
-      setError(msg);
-      showToast(msg, "error");
+      showToast(getErrorMessage(err), "error");
     }
   };
 
@@ -160,7 +151,6 @@ const EditProfile = ({ user }) => {
             {limitedAbout.length}/{MAX_LENGTH}
           </p>
 
-          <p className="text-red-500">{error}</p>
           <button type="submit" className="btn btn-neutral mt-4">
             Save
           </button>

@@ -4,7 +4,6 @@ import { addFeed } from "../utils/feedSlice";
 import { useEffect } from "react";
 import { BASE_URL } from "../utils/constants";
 import UserCard from "./UserCard";
-import Footer from "./Footer";
 
 const Feed = () => {
   const feed = useSelector((store) => store.feed);
@@ -46,8 +45,6 @@ const Feed = () => {
           </div>
         )}
       </main>
-
-      <Footer />
     </div>
   );
 };
