@@ -16,6 +16,7 @@ const EditProfile = ({ user }) => {
   const [gender, setGender] = useState(user?.gender || "");
   const [photoURL, setPhotoURL] = useState(user?.photoURL || "");
   const [about, setAbout] = useState(user?.about || "");
+  const [isSaving, setIsSaving] = useState(false);
 
   const dispatch = useDispatch();
   const { showToast } = useOutletContext();
@@ -23,6 +24,8 @@ const EditProfile = ({ user }) => {
   const limitedAbout = (about || "").slice(0, MAX_LENGTH);
 
   const saveProfile = async () => {
+    if (isSaving) return;
+
     if (!firstName.trim()) {
       showToast("First name is required.", "error");
       return;
@@ -46,6 +49,7 @@ const EditProfile = ({ user }) => {
     };
 
     try {
+      setIsSaving(true);
       const res = await axios.post(BASE_URL + "/profile/edit", payload, {
         withCredentials: true,
       });
@@ -54,115 +58,159 @@ const EditProfile = ({ user }) => {
       showToast("Profile saved successfully.", "success");
     } catch (err) {
       showToast(getErrorMessage(err), "error");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   return (
-    <div className="flex justify-center gap-x-10 mt-5">
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          saveProfile();
-        }}
-      >
-        <fieldset className="fieldset bg-base-300 border-base-300 rounded-box border w-xs p-5">
-          <h1 className="mx-auto my-1.5 text-[1.1rem] font-bold">
-            Edit Profile
-          </h1>
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+        <form
+          noValidate
+          className="w-full max-w-lg"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveProfile();
+          }}
+        >
+          <div className="card bg-base-300 border border-white/10 shadow-xl p-6 sm:p-7 space-y-5">
+            <div>
+              <h1 className="text-xl font-bold tracking-tight">Edit Profile</h1>
+              <p className="text-sm text-base-content/60 mt-1">
+                Update how your profile card appears to other developers.
+              </p>
+            </div>
 
-          <label htmlFor="firstName" className="label">
-            First Name
-          </label>
-          <input
-            id="firstName"
-            type="text"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            className="input w-full"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="firstName" className="label text-sm font-medium">
+                  First Name
+                </label>
+                <input
+                  id="firstName"
+                  type="text"
+                  placeholder="First name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="input input-bordered w-full"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="lastName" className="label text-sm font-medium">
+                  Last Name
+                </label>
+                <input
+                  id="lastName"
+                  type="text"
+                  placeholder="Last name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="input input-bordered w-full"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="age" className="label text-sm font-medium">
+                  Age
+                </label>
+                <input
+                  id="age"
+                  type="number"
+                  min={18}
+                  max={120}
+                  step={1}
+                  placeholder="18+"
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                  className="input input-bordered w-full"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="gender" className="label text-sm font-medium">
+                  Gender
+                </label>
+                <select
+                  id="gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="select select-bordered w-full"
+                >
+                  <option value="" disabled>
+                    Select gender
+                  </option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="photoURL" className="label text-sm font-medium">
+                Photo URL
+              </label>
+              <input
+                id="photoURL"
+                type="url"
+                placeholder="https://example.com/photo.jpg"
+                value={photoURL}
+                onChange={(e) => setPhotoURL(e.target.value)}
+                className="input input-bordered w-full"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="about" className="label text-sm font-medium">
+                  About
+                </label>
+                <span className="text-xs text-base-content/50">
+                  {limitedAbout.length}/{MAX_LENGTH}
+                </span>
+              </div>
+              <textarea
+                id="about"
+                rows={3}
+                placeholder="Tell other developers a bit about yourself..."
+                value={about}
+                onChange={(e) => setAbout(e.target.value)}
+                className="textarea textarea-bordered w-full resize-none"
+                maxLength={MAX_LENGTH}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="btn btn-primary w-full mt-2"
+            >
+              {isSaving ? (
+                <>
+                  <span className="loading loading-spinner loading-sm" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </button>
+          </div>
+        </form>
+
+        <div className="flex flex-col items-center gap-3 shrink-0">
+          <span className="text-xs font-semibold uppercase tracking-wider text-base-content/50">
+            Live Preview
+          </span>
+          <UserCard
+            user={{ firstName, lastName, age, gender, photoURL, about }}
+            showActions={false}
+            limitedAbout={limitedAbout}
           />
-
-          <label htmlFor="lastName" className="label">
-            Last Name
-          </label>
-          <input
-            id="lastName"
-            type="text"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            className="input w-full"
-          />
-
-          <label htmlFor="age" className="label">
-            Age
-          </label>
-          <input
-            id="age"
-            type="number"
-            min={18}
-            max={120}
-            step={1}
-            placeholder="Enter age (18+)"
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-            className="input w-full"
-          />
-
-          <label htmlFor="gender" className="label">
-            Gender
-          </label>
-          <select
-            id="gender"
-            value={gender}
-            onChange={(e) => setGender(e.target.value)}
-            className="select w-full"
-          >
-            <option value="" disabled>
-              Select a gender
-            </option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Others">Others</option>
-          </select>
-
-          <label htmlFor="photoURL" className="label">
-            Photo URL
-          </label>
-          <input
-            id="photoURL"
-            type="text"
-            value={photoURL}
-            onChange={(e) => setPhotoURL(e.target.value)}
-            className="input w-full"
-          />
-
-          <label htmlFor="about" className="label">
-            About
-          </label>
-          <textarea
-            id="about"
-            value={about}
-            onChange={(e) => setAbout(e.target.value)}
-            className="textarea w-full"
-            maxLength={MAX_LENGTH}
-          />
-
-          <p className="text-xs text-gray-500 text-right mt-1">
-            {limitedAbout.length}/{MAX_LENGTH}
-          </p>
-
-          <button type="submit" className="btn btn-neutral mt-4">
-            Save
-          </button>
-        </fieldset>
-      </form>
-
-      <div className="flex items-start">
-        <UserCard
-          user={{ firstName, lastName, age, gender, photoURL, about }}
-          showActions={false}
-          limitedAbout={limitedAbout}
-        />
+        </div>
       </div>
     </div>
   );
