@@ -9,7 +9,12 @@ import { getErrorMessage } from "../utils/getErrorMessage";
 const FALLBACK_PHOTO =
   "https://i.pinimg.com/1200x/65/f4/d9/65f4d91a400d893d02d1151c4616bba5.jpg";
 
-const UserCard = ({ user, showActions = true, limitedAbout }) => {
+const UserCard = ({
+  user,
+  showActions = true,
+  limitedAbout,
+  compact = showActions,
+}) => {
   const { _id, firstName, lastName, photoURL, age, gender, about, skills } =
     user;
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,13 +39,24 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
     }
   };
 
-  const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Your Name";
+  const fullName =
+    [firstName, lastName].filter(Boolean).join(" ") || "Your Name";
   const displayAbout = limitedAbout ?? about;
-  const visibleSkills = Array.isArray(skills) ? skills.slice(0, 3) : [];
+  const visibleSkills = Array.isArray(skills)
+    ? skills.slice(0, compact ? 3 : 4)
+    : [];
 
   return (
-    <div className="card bg-base-300 border border-white/10 w-72 rounded-2xl shadow-xl overflow-hidden">
-      <figure className="relative h-56 bg-base-200 overflow-hidden">
+    <div
+      className={`card bg-base-300 border border-white/10 rounded-2xl overflow-hidden ${
+        compact ? "w-72 shadow-xl" : "w-80 shadow-2xl"
+      }`}
+    >
+      <figure
+        className={`relative bg-base-200 overflow-hidden ${
+          compact ? "h-56" : "aspect-square"
+        }`}
+      >
         <img
           src={photoURL || FALLBACK_PHOTO}
           onError={(e) => {
@@ -51,19 +67,33 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
           className="h-full w-full object-cover object-top"
           alt={fullName}
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-base-300 via-base-300/35 to-transparent" />
+        {!compact && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-base-300 via-base-300/40 to-transparent" />
+        )}
       </figure>
 
-      <div className="card-body p-4 gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight leading-snug truncate">
+      <div className={`card-body ${compact ? "p-4 gap-2" : "p-5 gap-3"}`}>
+        <div
+          className={`flex justify-between gap-2 ${
+            compact ? "items-center" : "items-start"
+          }`}
+        >
+          <h2
+            className={`font-bold tracking-tight leading-snug ${
+              compact ? "text-lg truncate" : "text-xl"
+            }`}
+          >
             {fullName}
             {age ? (
               <span className="font-normal text-base-content/70">, {age}</span>
             ) : null}
           </h2>
           {gender && (
-            <span className="badge badge-outline badge-xs border-white/15 text-base-content/70 shrink-0">
+            <span
+              className={`badge badge-outline border-white/15 text-base-content/70 shrink-0 ${
+                compact ? "badge-xs" : "badge-sm mt-1"
+              }`}
+            >
               {gender}
             </span>
           )}
@@ -71,8 +101,10 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
 
         {displayAbout && (
           <p
-            className={`text-sm leading-snug text-base-content/75 wrap-break-word ${
-              showActions ? "line-clamp-2" : ""
+            className={`text-sm wrap-break-word ${
+              compact
+                ? "leading-snug text-base-content/75 line-clamp-2"
+                : "leading-relaxed text-base-content/80"
             }`}
           >
             {displayAbout}
@@ -80,11 +112,15 @@ const UserCard = ({ user, showActions = true, limitedAbout }) => {
         )}
 
         {visibleSkills.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className={`flex flex-wrap gap-1.5 ${compact ? "" : "pt-0.5"}`}>
             {visibleSkills.map((skill) => (
               <span
                 key={skill}
-                className="px-2 py-0.5 text-[11px] rounded-full bg-white/5 border border-white/10 text-base-content/70"
+                className={`rounded-full bg-white/5 border border-white/10 ${
+                  compact
+                    ? "px-2 py-0.5 text-[11px] text-base-content/70"
+                    : "px-2.5 py-0.5 text-xs text-base-content/75"
+                }`}
               >
                 {skill}
               </span>
