@@ -15,7 +15,7 @@ const EditProfile = ({ user }) => {
   const [photoURL, setPhotoURL] = useState(user?.photoURL);
   const [about, setAbout] = useState(user?.about);
   const [error, setError] = useState("");
-  const [toast, showToast] = useState("");
+  const [toast, showToast] = useState(false);
   const [isDropdownOpen, setIsDropDownOpen] = useState(false);
 
   const dispatch = useDispatch();
@@ -25,7 +25,7 @@ const EditProfile = ({ user }) => {
   const saveProfile = async () => {
     setError("");
     try {
-      const res = await axios.patch(
+      const res = await axios.post(
         BASE_URL + "/profile/edit",
         {
           firstName,
@@ -44,7 +44,7 @@ const EditProfile = ({ user }) => {
         showToast(false);
       }, 3000);
     } catch (err) {
-      setError(err.response?.data || err.message);
+      setError(err.response?.data?.message || err.response?.data || err.message);
     }
   };
 
@@ -62,31 +62,42 @@ const EditProfile = ({ user }) => {
               Edit Profile
             </h1>
 
-            <label className="label">First Name</label>
+            <label htmlFor="firstName" className="label">
+              First Name
+            </label>
             <input
+              id="firstName"
               type="text"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               className="input"
             />
 
-            <label className="label">Last Name</label>
+            <label htmlFor="lastName" className="label">
+              Last Name
+            </label>
             <input
+              id="lastName"
               type="text"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               className="input"
             />
 
-            <label className="label">Age</label>
+            <label htmlFor="age" className="label">
+              Age
+            </label>
             <input
-              type="text"
+              id="age"
+              type="number"
               value={age}
               onChange={(e) => setAge(e.target.value)}
               className="input"
             />
 
-            <label className="label">Gender</label>
+            <label id="gender" className="label">
+              Gender
+            </label>
 
             <div
               className={`dropdown ${isDropdownOpen ? "dropdown-open" : ""} w-full`}
@@ -94,6 +105,7 @@ const EditProfile = ({ user }) => {
               onMouseLeave={() => setIsDropDownOpen(false)}
             >
               <button
+                aria-labelledby="gender"
                 type="button"
                 className="btn input w-full justify-start font-normal"
                 onClick={() => setIsDropDownOpen((prev) => !prev)}
@@ -120,16 +132,22 @@ const EditProfile = ({ user }) => {
               )}
             </div>
 
-            <label className="label">Photo URL</label>
+            <label htmlFor="photoURL" className="label">
+              Photo URL
+            </label>
             <input
+              id="photoURL"
               type="text"
               value={photoURL}
               onChange={(e) => setPhotoURL(e.target.value)}
               className="input"
             />
 
-            <label className="label">About</label>
+            <label htmlFor="about" className="label">
+              About
+            </label>
             <textarea
+              id="about"
               type="text"
               value={about}
               onChange={(e) => setAbout(e.target.value)}
